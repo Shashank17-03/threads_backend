@@ -1,0 +1,58 @@
+
+# Spring Boot / Java build output
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Gradle build output
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Distribution folders
+/dist/
+/nbdist/
+/dist-ssr/
+
+# Spring Tool Suite
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Uploaded product images
+uploads/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak

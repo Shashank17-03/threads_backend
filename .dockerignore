@@ -1,0 +1,9 @@
+target/
+.git/
+.idea/
+.settings/
+.classpath
+.project
+.factorypath
+.env
+old-tests/
