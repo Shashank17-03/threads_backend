@@ -1,47 +1,32 @@
 
 package com.threads.backend.service;
 
-import java.io.UnsupportedEncodingException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
 
 import com.threads.backend.dto.OrderResponseDTO;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-
 @Service
 public class EmailService {
 
-    private final JavaMailSender mailSender;
-
-    @Value("${spring.mail.username}")
-    private String senderEmail;
+    private final ResendEmailClient resendEmailClient;
 
     @Value("${threads.frontend.url:http://localhost:5173}")
     private String frontendUrl;
 
-    public EmailService(JavaMailSender mailSender) {
-        this.mailSender = mailSender;
+    public EmailService(ResendEmailClient resendEmailClient) {
+        this.resendEmailClient = resendEmailClient;
     }
 
     // Sends a premium welcome email to a new customer.
     public void sendWelcomeEmail(String to, String customerName) {
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    message, true, "UTF-8");
-
             String safeName = HtmlUtils.htmlEscape(customerName);
             String safeUrl = HtmlUtils.htmlEscape(frontendUrl);
 
@@ -154,7 +139,7 @@ public class EmailService {
                                             </td>
                                         </tr>
 
-                                        <!-- COLLECTION IMAGE-STYLE PANEL -->
+                                        <!-- COLLECTION PANEL -->
                                         <tr>
                                             <td style="padding:15px 42px 10px;">
 
@@ -287,18 +272,17 @@ public class EmailService {
                     YOUR STYLE. YOUR STORY.
                     """.formatted(customerName, frontendUrl);
 
-            helper.setFrom(senderEmail, "THREADS");
-            helper.setTo(to);
-            helper.setSubject("Welcome to THREADS | Your style. Your story.");
-            helper.setText(plainText, html);
+            resendEmailClient.send(
+                    to,
+                    "Welcome to THREADS | Your style. Your story.",
+                    plainText,
+                    html
+            );
 
-            mailSender.send(message);
-
-        } catch (MessagingException | MailException
-                | UnsupportedEncodingException exception) {
-
+        } catch (RuntimeException exception) {
             throw new IllegalStateException(
-                    "Unable to send THREADS welcome email", exception);
+                    "Unable to send THREADS welcome email",
+                    exception);
         }
     }
 
@@ -309,11 +293,6 @@ public class EmailService {
             OrderResponseDTO order) {
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    message, true, "UTF-8");
-
             String safeName = HtmlUtils.htmlEscape(customerName);
             String safeOrderNumber = HtmlUtils.htmlEscape(order.getOrderNumber());
             String safeStatus = HtmlUtils.htmlEscape(order.getStatus());
@@ -786,25 +765,20 @@ public class EmailService {
                     order.getContactPhone()
             );
 
-            helper.setFrom(senderEmail, "THREADS");
-            helper.setTo(to);
-            helper.setSubject(
+            resendEmailClient.send(
+                    to,
                     "Your THREADS Order Confirmation | "
-                    + order.getOrderNumber());
+                            + order.getOrderNumber(),
+                    plainText,
+                    html
+            );
 
-            helper.setText(plainText, html);
-
-            mailSender.send(message);
-
-        } catch (MessagingException | MailException
-                | UnsupportedEncodingException exception) {
-
+        } catch (RuntimeException exception) {
             throw new IllegalStateException(
                     "Unable to send THREADS order confirmation email",
                     exception);
         }
     }
-    
 
     // Sends a premium delivery confirmation email after the order is delivered.
     public void sendOrderDeliveredEmail(
@@ -814,11 +788,6 @@ public class EmailService {
             LocalDateTime deliveredAt) {
 
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    message, true, "UTF-8");
-
             String safeName = HtmlUtils.htmlEscape(customerName);
             String safeOrderNumber = HtmlUtils.htmlEscape(order.getOrderNumber());
             String safeStatus = HtmlUtils.htmlEscape(order.getStatus());
@@ -1264,23 +1233,18 @@ public class EmailService {
                     order.getTotalAmount().toPlainString()
             );
 
-            helper.setFrom(senderEmail, "THREADS");
-            helper.setTo(to);
-            helper.setSubject(
+            resendEmailClient.send(
+                    to,
                     "Your THREADS Order Has Been Delivered | "
-                            + order.getOrderNumber());
+                            + order.getOrderNumber(),
+                    plainText,
+                    html
+            );
 
-            helper.setText(plainText, html);
-
-            mailSender.send(message);
-
-        } catch (MessagingException | MailException
-                | UnsupportedEncodingException exception) {
-
+        } catch (RuntimeException exception) {
             throw new IllegalStateException(
                     "Unable to send THREADS delivery confirmation email",
                     exception);
         }
     }
-
 }
