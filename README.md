@@ -1,17 +1,22 @@
 # THREADS — Backend API
 
-A secure, full-featured REST API powering **THREADS**, a premium men's clothing e-commerce platform.
+A secure, full-featured REST API powering **THREADS**, a premium men's fashion e-commerce platform.
 
-Built with Java and Spring Boot, this backend supports the customer storefront and admin dashboard, covering authentication, product management, inventory, shopping carts, checkout, order processing, online payments, email notifications and administrative operations.
+Built with **Java 25** and **Spring Boot 4.1.2**, this backend powers the customer storefront and administrative dashboard through RESTful APIs for authentication, product management, inventory, shopping carts, checkout, order processing, online payments, email notifications and administrative operations.
 
 ![Java](https://img.shields.io/badge/Java-25-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F)
-![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1)
+![Database](https://img.shields.io/badge/Database-TiDB%20Cloud-4479A1)
 ![Flyway](https://img.shields.io/badge/Database%20Migrations-Flyway-CC0200)
 ![Cashfree](https://img.shields.io/badge/Payments-Cashfree-6C3FC5)
 ![Maven](https://img.shields.io/badge/Build-Maven-C71A36)
+![Docker](https://img.shields.io/badge/Container-Docker-2496ED)
 
-> **Frontend:** The React-based customer storefront and admin dashboard are maintained in a separate repository: [THREADS Frontend](ADD_FRONTEND_REPOSITORY_LINK).
+**Live Backend:** https://threads-backend-ra4n.onrender.com
+
+**Frontend Repository:** [THREADS Frontend](https://github.com/Shashank17-03/threads_frontend)
+
+**Backend Repository:** [THREADS Backend](https://github.com/Shashank17-03/threads_backend)
 
 ---
 
@@ -37,7 +42,7 @@ Built with Java and Spring Boot, this backend supports the customer storefront a
 
 ## Project Overview
 
-THREADS is a full-stack men's clothing e-commerce application designed to provide a complete online shopping experience alongside dedicated administrative management.
+THREADS is a full-stack men's fashion e-commerce application designed to provide a complete online shopping experience alongside dedicated administrative management.
 
 This repository contains the **Spring Boot backend**, which exposes RESTful APIs consumed by the React frontend.
 
@@ -85,19 +90,28 @@ It is designed around practical e-commerce requirements, including secure authen
 - Cashfree payment-session creation and resumption.
 - Server-side payment verification.
 - Signed webhook validation.
-- Idempotent webhook event processing.
+- Webhook timestamp validation and idempotent event processing.
 - Payment-attempt tracking and reconciliation.
 - Scheduled recovery of expired payments and failed webhook events.
+
+### Email Notifications
+
+- Welcome email after successful customer registration.
+- Order confirmation email for relevant order events.
+- Delivery notification email after order delivery.
+- Event-driven notification handling using Spring events.
+- SMTP-based email integration using Spring Mail.
 
 ### Additional Capabilities
 
 - Find My Fit size recommendations using customer measurements and fit preferences.
-- Email notifications for relevant account and order events.
 - Dashboard statistics for administrative operations.
 - Centralized exception handling and structured JSON error responses.
 - Flyway database migrations.
 - Spring Boot Actuator health endpoint.
 - Optional Swagger UI documentation.
+
+---
 
 ## Technology Stack
 
@@ -108,7 +122,8 @@ It is designed around practical e-commerce requirements, including secure authen
 | Web Layer           | Spring WebMVC                  |
 | ORM                 | Hibernate                      |
 | Data Access         | Spring Data JPA                |
-| Database            | MySQL 8.4                      |
+| Local Database      | MySQL 8.4                      |
+| Production Database | TiDB Cloud (MySQL-compatible)  |
 | Database Migrations | Flyway                         |
 | Authentication      | Spring Security, JWT           |
 | Password Hashing    | BCrypt                         |
@@ -119,6 +134,10 @@ It is designed around practical e-commerce requirements, including secure authen
 | Monitoring          | Spring Boot Actuator           |
 | Build Tool          | Maven                          |
 | Containerization    | Docker                         |
+| Backend Hosting     | Render                         |
+| Frontend Hosting    | Vercel                         |
+
+---
 
 ## Application Architecture
 
@@ -127,19 +146,20 @@ The backend follows a layered architecture to keep responsibilities separated an
 ```text
           React Storefront / Admin Dashboard
                          |
-                  HTTPS + JWT
+                    HTTPS + JWT
                          |
                          v
                  REST Controllers
                          |
                          v
-                  Service Layer
-                   /         \
-                  v           v
+                   Service Layer
+                   /           \
+                  v             v
           Repositories    External Services
                   |        Cashfree / SMTP
                   v
-               MySQL 8.4
+             TiDB Cloud
+          (MySQL-compatible)
 ```
 
 ### Project Structure
@@ -175,6 +195,8 @@ src/main/java/com/threads/backend
 └── service
     └── Business logic and external integrations
 ```
+
+---
 
 ## Core Business Workflows
 
@@ -264,8 +286,8 @@ Install the following:
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_BACKEND_REPOSITORY_URL>
-cd threads-backend
+git clone https://github.com/Shashank17-03/threads_backend.git
+cd threads_backend
 ```
 
 ### 2. Create the Database
@@ -294,7 +316,7 @@ Copy-Item .env.example .env
 
 Configure the database credentials, JWT secret and initial admin credentials before starting the application.
 
-See [Environment Configuration](#environment-configuration) for the complete variable reference.
+See [Environment Configuration](#environment-configuration) for the configuration reference.
 
 ### 4. Run the Application
 
@@ -324,16 +346,6 @@ Once started, the backend is available at:
 
 Swagger UI is available only when enabled through configuration.
 
-### Optional: Development Sample Data
-
-The development profile can insert sample products when the product table is empty.
-
-```bash
-./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
-```
-
-**Important:** Do not enable the development profile in production.
-
 ### Build the Application
 
 ```bash
@@ -352,12 +364,12 @@ java -jar target/threads-backend-0.0.1-SNAPSHOT.jar
 
 The application supports environment variables and an optional root-level `.env` file.
 
-The following table documents the configuration properties.
+The following table reflects the configuration names documented in the current project README. Confirm each name and default against `application.properties`, `application.yml`, `.env.example` and the corresponding configuration classes before publishing.
 
-| Variable                             | Default                                        | Description                             |
+| Variable                             | Documented default                             | Description                             |
 | ------------------------------------ | ---------------------------------------------- | --------------------------------------- |
 | `PORT`                               | `8086`                                         | Application port                        |
-| `DB_URL`                             | `jdbc:mysql://localhost:3307/threads_database` | MySQL JDBC connection URL               |
+| `DB_URL`                             | `jdbc:mysql://localhost:3307/threads_database` | Database JDBC connection URL            |
 | `DB_USERNAME`                        | `root`                                         | Database username                       |
 | `DB_PASSWORD`                        | Empty                                          | Database password                       |
 | `FLYWAY_ENABLED`                     | `false`                                        | Enables Flyway migrations               |
@@ -387,12 +399,13 @@ The following table documents the configuration properties.
 
 **Configuration notes:**
 
-- Generate a strong JWT secret. The application expects a Base64 secret with at least 32 decoded bytes.
-- Configure an initial admin account using the `THREADS_ADMIN_*` variables.
+- Generate a strong JWT secret. The application expects a Base64 secret with at least 32 decoded bytes, as documented in the current configuration.
+- Configure an initial admin account using the `THREADS_ADMIN_*` variables if those are the actual property mappings in your application.
 - Cashfree credentials are required for online payment functionality.
 - SMTP credentials are required for email delivery.
 - Use production environment variables or a secrets manager instead of committing credentials to GitHub.
 - Keep `DDL_AUTO=validate` for normal application startup.
+- Never publish actual database passwords, JWT secrets, SMTP app passwords or Cashfree credentials.
 
 ---
 
@@ -537,7 +550,9 @@ Additional security considerations:
 
 ## Database Design
 
-THREADS uses MySQL 8.4 with Spring Data JPA and Hibernate.
+THREADS uses Spring Data JPA and Hibernate for database access.
+
+The local development database uses MySQL 8.4. Production uses **TiDB Cloud**, a MySQL-compatible managed database.
 
 Flyway manages schema migrations through versioned SQL scripts.
 
@@ -572,7 +587,7 @@ Initial schema:
 - Order items preserve purchase-time product information.
 - Flyway versioned migrations maintain schema history.
 
-**Migration guideline:** Never modify a migration that has already been applied to a database. Introduce a new versioned migration instead. For existing databases, configure Flyway baselining deliberately before enabling migrations.
+**Migration guideline:** Never modify a migration that has already been applied to a database. Introduce a new versioned migration instead.
 
 ---
 
@@ -615,9 +630,7 @@ On Windows:
 .\mvnw.cmd test
 ```
 
-Testing is intended to validate business logic, API behaviour and application reliability.
-
-Areas for expanded automated coverage include:
+Testing covers application components and selected business logic. Further automated coverage is planned for:
 
 - Checkout and order creation.
 - Inventory locking and concurrent purchases.
@@ -630,39 +643,46 @@ Areas for expanded automated coverage include:
 
 ## Production Deployment
 
-Before deploying THREADS, configure the following:
+THREADS is deployed using the following infrastructure:
 
-### Application and Database
+| Component                              | Platform   |
+| -------------------------------------- | ---------- |
+| Customer Storefront and Admin Frontend | Vercel     |
+| Spring Boot Backend                    | Render     |
+| Production Database                    | TiDB Cloud |
+| Payment Gateway                        | Cashfree   |
+| Email Notifications                    | SMTP       |
 
-- [ ] Provision a managed MySQL 8.4 database.
+### Production Backend
+
+**Backend URL:** https://threads-backend-ra4n.onrender.com
+
+### Production Database
+
+The application uses TiDB Cloud with MySQL compatibility for its production database.
+
+### Deployment Configuration
+
+- Production database connection configured through environment variables.
+- Backend deployed as a Docker-based service on Render.
+- Frontend and backend communicate through configured production API and CORS origins.
+- Cashfree configuration supplied through environment variables.
+- SMTP credentials supplied through environment variables.
+- Product image storage configured through the application upload directory.
+
+### Production Deployment Checklist
+
 - [ ] Configure production database credentials.
 - [ ] Configure JWT signing secrets.
 - [ ] Set the production application port.
 - [ ] Enable and verify database migrations.
 - [ ] Keep Hibernate schema handling set to `validate`.
-
-### Frontend and Backend Integration
-
-- [ ] Set `THREADS_FRONTEND_URL` to the production frontend URL.
-- [ ] Configure `THREADS_CORS_ORIGINS` with the permitted frontend origin.
+- [ ] Configure production frontend URL and permitted CORS origins.
 - [ ] Set `PUBLIC_BASE_URL` to the public backend URL.
-- [ ] Verify frontend-to-backend API connectivity.
-
-### Payments and Notifications
-
-- [ ] Configure Cashfree production credentials.
-- [ ] Switch the Cashfree base URL from sandbox to production.
-- [ ] Configure the public HTTPS webhook URL.
-- [ ] Verify payment return and webhook flows.
+- [ ] Configure Cashfree credentials and webhook URL.
 - [ ] Configure SMTP credentials for email notifications.
-
-### File Storage and Security
-
-- [ ] Configure persistent product image storage or cloud object storage.
 - [ ] Verify uploaded product images remain accessible after application restarts.
-- [ ] Keep development sample-data configuration disabled.
-- [ ] Disable Swagger UI in production unless explicitly required.
-- [ ] Configure HTTPS.
+- [ ] Disable development sample-data configuration.
 - [ ] Verify the Actuator health endpoint.
 - [ ] Keep all secrets outside the Git repository.
 
@@ -670,25 +690,54 @@ Before deploying THREADS, configure the following:
 
 ## Limitations and Future Enhancements
 
-### Current Limitations
+The following improvements are planned for future development. They are not represented as currently implemented features.
 
-- Login lockout counters are stored in memory and reset when the application restarts.
-- Product images use local filesystem storage by default.
-- Automated test coverage can be expanded across payment, security and inventory workflows.
+### Product Catalogue Enhancements
 
-### Planned Enhancements
+- **Product colour variants:** Support multiple colours for each product, with colour-specific images, SKUs, sizes and inventory.
+- Product image galleries with optimized image delivery.
+- Product reviews and ratings.
+- Wishlist functionality.
+- Advanced product filtering and sorting.
 
-- Cloud object storage and image optimization.
-- Expanded unit, integration and security testing.
-- Testcontainers-based database testing.
-- Concurrent inventory and checkout testing.
-- Wishlist and product reviews.
-- Discount codes and promotional offers.
-- Address book management.
+### Customer Account Enhancements
+
+- **Password recovery:** Forgot-password and reset-password workflow using expiring, single-use, securely generated reset tokens.
+- Email verification during account registration.
+- Customer address book with multiple delivery addresses.
+- Customer notification preferences.
+
+### Payment and Order Enhancements
+
+- **Payment refunds:** Cashfree refund integration with refund requests, eligibility validation, refund status tracking and reconciliation.
+- Partial refunds for eligible order items.
+- Improved order cancellation and refund workflows.
 - Shipment tracking and courier integration.
+- Automated order-status notifications.
+
+### Promotions and Shopping Experience
+
+- Coupon codes and promotional discounts.
+- Product recommendations.
+- Recently viewed products.
+- Improved checkout experience.
+
+### Infrastructure and Security
+
+- Cloud object storage for persistent product images.
+- Persistent login-attempt tracking across application instances.
+- Distributed rate limiting.
 - Administrative audit logs.
 - Structured application logging and metrics.
-- Distributed rate limiting.
+- Improved monitoring and alerting.
+
+### Quality and Reliability
+
+- Expanded unit and integration testing.
+- Testcontainers-based database testing.
+- Concurrent inventory and checkout testing.
+- Payment and webhook failure simulation.
+- Automated deployment checks.
 
 ---
 
@@ -696,7 +745,9 @@ Before deploying THREADS, configure the following:
 
 **Project:** THREADS — Men's Clothing E-Commerce Platform
 
-**Backend:** Java 25 · Spring Boot · MySQL
+**Backend:** Java 25 · Spring Boot · Spring Security · Spring Data JPA
+
+**Database:** MySQL 8.4 (Local) · TiDB Cloud (Production)
 
 **Frontend:** React
 
