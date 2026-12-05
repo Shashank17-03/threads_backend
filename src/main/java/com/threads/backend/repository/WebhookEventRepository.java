@@ -6,25 +6,27 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.threads.backend.entity.WebhookEventEntity;
 
-import jakarta.persistence.LockModeType;
-
 public interface WebhookEventRepository
         extends JpaRepository<WebhookEventEntity, Long> {
 
     // Locks an existing webhook event while it is being processed.
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("""
-            SELECT w FROM WebhookEventEntity w
-            WHERE w.idempotencyKey = :idempotencyKey
-            """)
+    @Query(
+        value = """
+            SELECT *
+            FROM webhook_events
+            WHERE idempotency_key = :idempotencyKey
+            FOR UPDATE
+            """,
+        nativeQuery = true
+    )
     Optional<WebhookEventEntity> findByIdempotencyKeyForUpdate(
-            @Param("idempotencyKey") String idempotencyKey);
+            @Param("idempotencyKey") String idempotencyKey
+    );
 
     // Events whose processing failed recently and were never retried successfully.
     List<WebhookEventEntity> findTop50ByProcessingStatusAndReceivedAtAfterOrderByReceivedAtAsc(

@@ -12,7 +12,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -20,8 +19,6 @@ import com.threads.backend.entity.OrderEntity;
 import com.threads.backend.entity.OrderStatus;
 import com.threads.backend.entity.PaymentMethod;
 import com.threads.backend.entity.PaymentStatus;
-
-import jakarta.persistence.LockModeType;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, Long>, JpaSpecificationExecutor<OrderEntity> {
 
@@ -45,9 +42,16 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long>, JpaSp
     // Retrieves an order using its customer-facing order number.
     Optional<OrderEntity> findByOrderNumber(String orderNumber);
 
-    // Retrieves and locks an order during cancellation or status updates.
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT o FROM OrderEntity o WHERE o.id = :orderId")
+    // Locks an order during cancellation or status updates.
+    @Query(
+        value = """
+            SELECT *
+            FROM orders
+            WHERE id = :orderId
+            FOR UPDATE
+            """,
+        nativeQuery = true
+    )
     Optional<OrderEntity> findByIdForUpdate(@Param("orderId") Long orderId);
 
     // Retrieves expired unpaid online orders in batches of 50, oldest first.
@@ -57,10 +61,19 @@ public interface OrderRepository extends JpaRepository<OrderEntity, Long>, JpaSp
             PaymentStatus paymentStatus,
             LocalDateTime expiredBefore);
 
-    // Retrieves and locks an order using its customer-facing order number.
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT o FROM OrderEntity o WHERE o.orderNumber = :orderNumber")
-    Optional<OrderEntity> findByOrderNumberForUpdate(@Param("orderNumber") String orderNumber);
+    // Locks an order using its customer-facing order number.
+    @Query(
+        value = """
+            SELECT *
+            FROM orders
+            WHERE order_number = :orderNumber
+            FOR UPDATE
+            """,
+        nativeQuery = true
+    )
+    Optional<OrderEntity> findByOrderNumberForUpdate(
+            @Param("orderNumber") String orderNumber
+    );
 
     // Calculates revenue from paid orders, excluding cancelled orders.
     // COALESCE returns zero when no qualifying orders exist.
